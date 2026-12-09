@@ -46,10 +46,14 @@ func TestThePackageHasOneOwnerPerResponsibility(t *testing.T) {
 // allowedImports is every import outside the standard library that production
 // code may name. The package validates and formats values, so the validation
 // catalogue it registers into and the enum contract its UF type satisfies are
-// the whole of what it needs from Hesape.
+// the whole of what it needs from Hesape. The ibge package names the units by
+// this package's UF, and its generator calls ibge.Slug, so the module's own two
+// packages are the other two.
 var allowedImports = map[string]bool{
 	"github.com/arandu-io/hesape/enum":       true,
 	"github.com/arandu-io/hesape/validation": true,
+	"github.com/hyz-is/arandu-br":            true,
+	"github.com/hyz-is/arandu-br/ibge":       true,
 }
 
 // TestThePackageIsALibrary holds the shape this repository took when the HTTP
