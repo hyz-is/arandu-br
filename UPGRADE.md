@@ -1,5 +1,18 @@
 # Upgrade Guide
 
+## v0.8.0
+
+A minor release that adds a package, `github.com/hyz-is/arandu-br/ibge`, with
+the municipalities and the units IBGE lists. Nothing in the root package
+changes, and `apidiff` against `v0.7.0` reports additions only. An application
+that does not import `ibge` builds as it did and does not carry the list.
+
+An application that keeps its own table of cities seeds it from
+`ibge.Municipalities()`, keyed by `Code`, and drops any list it fetched or
+copied by hand. An address built from a city name takes `SlugUF`, or `Slug`
+with the unit; a slug built from any other place name takes `ibge.Slug`, so the
+two never disagree.
+
 ## v0.7.0
 
 A minor release that adds one rule, `telefone_ou_celular` (`RuleAnyPhone`), and

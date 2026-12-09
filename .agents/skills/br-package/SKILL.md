@@ -1,6 +1,6 @@
 ---
 name: br-package
-description: Validate and format Brazilian values in an Arandu application with the Arandu BR package (Go, github.com/hyz-is/arandu-br). Use when the request is to "validate a CPF", "validate a CNPJ", "accept CPF or CNPJ", "the alphanumeric CNPJ", "validate a CEP", "format a CPF", "mask the CNPJ", "format money in reais", "R$ 1.234,56", "R$ 1234,56 without the dot", "R$ 47 without the centavos", "parse an amount in reais", "read the budget the user typed", "mask the CPF", "hide the CPF", "***.456.789-**", "format the date as dd/mm/yyyy", "list the states", "a select of UFs", "go get github.com/hyz-is/arandu-br", "unknown rule cpf", "rule cpf is already in the catalogue", "the CPF with spaces is refused", "validate a placa", "validate a telefone", "formato_cep", "celular_com_ddd", "inscricao_estadual", "validate a NIS, CNS, CNH, RENAVAM or titulo de eleitor", "br.Rules", "factory.Use", "celular e telefone fixo no mesmo campo", "dynamic phone mask", "telefone_ou_celular", "br.Install", or when the application has its own NormalizeCPF, ValidCPF, FormatCNPJ, maskCPF, MaskedCPF, maskCNPJ, ParseBRL or BRL formatter, or when a project's go.mod already requires github.com/hyz-is/arandu-br. Covers the validation rules of the PHP packages, `factory.Use(br.Rules())`, why they are named by constant and how a package-level rule set names them, the Parse functions and what they accept, ParseBRL, storing the bare spelling, the formatters, BRL, FormatBRL and Date, RedactCPF and RedactCNPJ, the UF enum, and the symptoms that mean something is wired wrong.
+description: Validate and format Brazilian values in an Arandu application with the Arandu BR package (Go, github.com/hyz-is/arandu-br). Use when the request is to "validate a CPF", "validate a CNPJ", "accept CPF or CNPJ", "the alphanumeric CNPJ", "validate a CEP", "format a CPF", "mask the CNPJ", "format money in reais", "R$ 1.234,56", "R$ 1234,56 without the dot", "R$ 47 without the centavos", "parse an amount in reais", "read the budget the user typed", "mask the CPF", "hide the CPF", "***.456.789-**", "format the date as dd/mm/yyyy", "list the states", "a select of UFs", "go get github.com/hyz-is/arandu-br", "unknown rule cpf", "rule cpf is already in the catalogue", "the CPF with spaces is refused", "validate a placa", "validate a telefone", "formato_cep", "celular_com_ddd", "inscricao_estadual", "validate a NIS, CNS, CNH, RENAVAM or titulo de eleitor", "br.Rules", "factory.Use", "celular e telefone fixo no mesmo campo", "dynamic phone mask", "telefone_ou_celular", "br.Install", or when the application has its own NormalizeCPF, ValidCPF, FormatCNPJ, maskCPF, MaskedCPF, maskCNPJ, ParseBRL or BRL formatter, or when a project's go.mod already requires github.com/hyz-is/arandu-br. Also use for "the list of municipalities", "IBGE code", "código IBGE", "seed the cities table", "city slug", "sorocaba-sp", "city autocomplete" or a project that keeps or fetches its own list of cities: the ibge package. Covers the validation rules of the PHP packages, `factory.Use(br.Rules())`, why they are named by constant and how a package-level rule set names them, the Parse functions and what they accept, ParseBRL, storing the bare spelling, the formatters, BRL, FormatBRL and Date, RedactCPF and RedactCNPJ, the UF enum, and the symptoms that mean something is wired wrong.
 license: MIT
 metadata:
   audience: app
@@ -255,6 +255,33 @@ In a rule string, the cases come off the type rather than being written again:
 ```go
 "state": "required|enum:" + strings.Join(enum.Names(br.UFValues()...), ","),
 ```
+
+## The municipalities
+
+A list of cities, a `cities` seed, a city autocomplete or a city page address
+comes from the `ibge` package, never from a list the application keeps or
+fetches:
+
+```go
+import "github.com/hyz-is/arandu-br/ibge"
+
+m, ok := ibge.ByCode("3552205")           // Sorocaba, SP
+m, ok := ibge.BySlug("sorocaba-sp")       // a city page /sorocaba-sp
+m, ok := ibge.Find(br.UFSP, "Embu Guacu") // Embu-Guaçu, the name without the accent
+list := ibge.Search(in.String("cidade"), 10)
+for _, m := range ibge.Municipalities() { /* seed the application's cities table */ }
+```
+
+Each `Municipality` has `Code` (seven digits, a string), `Name` (as IBGE
+writes it), `UF` (`br.UF`), `Slug` (`santa-barbara-doeste`, unique in its unit)
+and `SlugUF` (`santa-barbara-doeste-sp`, unique in the country). Key a city row
+by `Code`; put `SlugUF`, or `Slug` with the unit, in the address. Build any
+other slug of a place name with `ibge.Slug`, which is the one every stored
+slug came from.
+
+**Symptom to recognise:** a city page answers `Sorocaba-SP` or `sorocaba-SP`
+with 200. `BySlug` reads only the stored spelling; the page redirects the other
+spellings itself.
 
 ## Reporting a problem
 

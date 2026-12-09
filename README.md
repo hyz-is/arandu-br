@@ -9,7 +9,8 @@ page: the CPF, the CNPJ (numeric and alphanumeric), the CEP, the telephone
 numbers, the documents with check digits (NIS, CNS, CNH, RENAVAM, título de
 eleitor, certidão, the state registration), the vehicle plate, an amount in
 reais, a date, and the federative unit — and a CPF or a CNPJ with part of it
-hidden.
+hidden. Its `ibge` package is the list of the 5,571 municipalities and the 27
+units as IBGE publishes it, with the code, the name and the name as an address.
 
 It is a library. It registers no route, owns no table and decides no
 authorization, so there is nothing to construct and no `aru migrate` to run. An
@@ -331,6 +332,62 @@ validation.EnumOf(br.UFValues()...)   // the rule
 
 As a column, `Value` and `Scan` refuse a code outside the set.
 
+## The municipalities
+
+```go
+import "github.com/hyz-is/arandu-br/ibge"
+```
+
+The `ibge` package is the list IBGE publishes at
+`https://servicodados.ibge.gov.br/api/v1/localidades/municipios`: the 5,571
+municipalities, Brasília included, and the 27 units. It is data compiled into
+the package, so nothing is fetched while the application runs, and an
+application that does not import `ibge` does not carry it.
+
+```go
+m, ok := ibge.ByCode("3552205")           // Sorocaba, by its seven-digit IBGE code
+m, ok := ibge.BySlug("sorocaba-sp")       // by the address of a city page
+m, ok := ibge.Find(br.UFSP, "Embu Guacu") // by its name in a unit, accents or not: Embu-Guaçu
+all := ibge.Lookup("Bom Jesus")           // the same name in every unit that has it
+list := ibge.Search("sao jose", 10)       // what a city field suggests
+list := ibge.MunicipalitiesIn(br.UFSP)    // the 645 of São Paulo, alphabetically
+s, ok := ibge.StateOf(br.UFSP)            // code 35, region Sudeste
+```
+
+| field | Sorocaba | Santa Bárbara d'Oeste |
+| --- | --- | --- |
+| `Code` | `3552205` | `3545803` |
+| `Name` | `Sorocaba` | `Santa Bárbara d'Oeste` |
+| `UF` | `br.UFSP` | `br.UFSP` |
+| `Slug` | `sorocaba` | `santa-barbara-doeste` |
+| `SlugUF` | `sorocaba-sp` | `santa-barbara-doeste-sp` |
+| `Label()` | `Sorocaba, SP` | `Santa Bárbara d'Oeste, SP` |
+
+`ibge.Slug` wrote every stored slug, and every lookup by name goes through it:
+the accents come off the letter, an apostrophe is dropped with nothing in its
+place, and any other run of characters that is not a letter or a digit is one
+hyphen — `São José dos Campos` is `sao-jose-dos-campos`, `Embu-Guaçu` is
+`embu-guacu`. A `Slug` is unique in its unit, not across the country (Bom Jesus
+is in five); a `SlugUF` is unique across the country. `BySlug` reads the
+address exactly as stored, so a page that gets `Sorocaba-SP` answers it with a
+redirect or a 404 of its own.
+
+`Search` puts the name with its unit first (`sorocaba sp`), then the exact
+name, then the names that start with the query, then those with a word that
+starts with it, alphabetically inside each group.
+
+`ibge.Source()` and `ibge.Retrieved()` say where and on which day the list was
+read. `ibge/generate.go` rewrites `ibge/localities.json` from the API and
+refuses to write a list it cannot vouch for: a unit whose name differs from
+`br.UF.Label`, a code that does not start with the code of its unit, or two
+municipalities with one address.
+
+```bash
+GOWORK=off go generate ./ibge
+```
+
+A new municipality or a new name is a new release of this package.
+
 ## What this package does not do
 
 | reached for | why not |
@@ -359,6 +416,10 @@ normalize.go              NormalizeCPF and NormalizeCNPJ
 masked.go                 the checks of the formato_ rules
 money.go, date.go         BRL, FormatBRL, BRLDecimal, ParseBRL, Date, DateTime, ParseDate, ParseTimeOfDay
 uf.go                     the UF enum
+ibge/                     the municipalities and units IBGE lists
+  ibge.go, slug.go        the lookups and Slug
+  localities.json         the list, compiled in
+  generate.go             what writes the list, not compiled into the package
 ```
 
 ## Tests

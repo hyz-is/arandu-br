@@ -17,7 +17,9 @@ profiles = ["conventional", "performance"]
 [permissions]
 # It turns strings into strings. Nothing leaves the process.
 network = false
-# It reads no file and writes none; every value arrives as an argument.
+# It reads no file and writes none; every value arrives as an argument. The
+# list of municipalities in ibge/ is compiled in with go:embed, and
+# ibge/generate.go, which calls the IBGE API, is excluded from every build.
 filesystem = false
 # It runs no other program.
 exec = false

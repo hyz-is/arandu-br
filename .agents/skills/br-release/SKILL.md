@@ -53,6 +53,7 @@ go test -run='^$' -fuzz='^FuzzParseStateRegistration$' -fuzztime=30s ./tests/Uni
 go test -run='^$' -fuzz='^FuzzBRLAgreesWithHesapeUnderPtBR$' -fuzztime=30s ./tests/Unit
 go test -run='^$' -fuzz='^FuzzParseBRL$' -fuzztime=30s ./tests/Unit
 go test -run='^$' -fuzz='^FuzzRedactCPF$' -fuzztime=30s ./tests/Unit
+go test -run='^$' -fuzz='^FuzzSlug$' -fuzztime=30s ./tests/Unit
 ```
 
 A failure writes its input under `tests/Unit/testdata/fuzz/`. Commit that file

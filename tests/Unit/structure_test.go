@@ -330,7 +330,7 @@ func TestTheGuidesTeachALibrary(t *testing.T) {
 	guides := map[string][]string{
 		"README.md": {
 			"go get github.com/hyz-is/arandu-br", "br.RuleCPF", "br.ParseCPF", "br.BRL(", "br.UFValues()",
-			"br.ParseBRL(", "br.FormatBRL(", "br.RedactCPF(", "br.RuleBRL",
+			"br.ParseBRL(", "br.FormatBRL(", "br.RedactCPF(", "br.RuleBRL", "ibge.ByCode(", "ibge.Slug",
 		},
 		"AGENTS.md": {"RuleCPF", "validation.Extend", "TestThePackageIsALibrary"},
 		".agents/skills/br-package/SKILL.md": {

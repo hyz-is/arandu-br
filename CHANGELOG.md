@@ -10,6 +10,26 @@ a release is corrected by another release and never by moving a tag.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09
+
+### Added
+
+- The `ibge` package (`github.com/hyz-is/arandu-br/ibge`): the 5,571
+  municipalities and the 27 federative units of IBGE's public localities API,
+  read on 2026-12-09 and compiled in from `ibge/localities.json`. A
+  `Municipality` has the seven-digit `Code`, the `Name` as IBGE writes it, the
+  `UF`, the `Slug` (`santa-barbara-doeste`, unique in its unit) and the
+  `SlugUF` (`santa-barbara-doeste-sp`, unique in the country); a `State` has
+  its two-digit code, its name and its `Region`.
+- `ibge.ByCode`, `ibge.BySlug`, `ibge.Find` (a name in a unit, accents or
+  not), `ibge.Lookup` (a name in every unit), `ibge.Search` (the suggestions of
+  a city field), `ibge.Municipalities`, `ibge.MunicipalitiesIn`,
+  `ibge.States`, `ibge.StateOf`, `ibge.Source` and `ibge.Retrieved`.
+- `ibge.Slug`: a place name as an address, accents off, apostrophes dropped,
+  everything else one hyphen. It wrote every stored slug.
+- `ibge/generate.go`, which rewrites the list from the API (`go generate
+  ./ibge`) and refuses a list whose units, codes or addresses do not agree.
+
 ## [0.7.0] - 2026-10-26
 
 ### Added
