@@ -10,6 +10,27 @@ a release is corrected by another release and never by moving a tag.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
+### Added
+
+- `ibge.Municipality.Latitude` and `Longitude`: the seat of every one of the
+  5,571 municipalities, in decimal degrees (SIRGAS 2000, four decimal places),
+  read from the shapefile of IBGE's Localidades do Brasil 2022
+  (`Localidades_Brasil_shp.zip`, published on 2025-11-19, read on 2026-12-09):
+  the rows of category Cidade, and the state district of Fernando de Noronha.
+- `ibge.Nearest(lat, lon)`, the municipality whose seat is closest to a point;
+  `ibge.Near(lat, lon, n)`, the n closest; `ibge.Neighbors(code, n)`, the n
+  seats closest to a municipality's own, in any unit; `ibge.DistanceKm` and
+  `Municipality.DistanceKm`, the haversine distance in kilometres.
+- `ibge.SeatSource`, the address the seats were read from.
+
+### Changed
+
+- `ibge/generate.go` also downloads the shapefile and reads its attribute
+  table, and refuses a municipality without a seat, a seat outside Brazil or
+  two seats of one municipality that disagree.
+
 ## [0.8.0] - 2026-12-09
 
 ### Added

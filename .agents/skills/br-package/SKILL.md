@@ -1,6 +1,6 @@
 ---
 name: br-package
-description: Validate and format Brazilian values in an Arandu application with the Arandu BR package (Go, github.com/hyz-is/arandu-br). Use when the request is to "validate a CPF", "validate a CNPJ", "accept CPF or CNPJ", "the alphanumeric CNPJ", "validate a CEP", "format a CPF", "mask the CNPJ", "format money in reais", "R$ 1.234,56", "R$ 1234,56 without the dot", "R$ 47 without the centavos", "parse an amount in reais", "read the budget the user typed", "mask the CPF", "hide the CPF", "***.456.789-**", "format the date as dd/mm/yyyy", "list the states", "a select of UFs", "go get github.com/hyz-is/arandu-br", "unknown rule cpf", "rule cpf is already in the catalogue", "the CPF with spaces is refused", "validate a placa", "validate a telefone", "formato_cep", "celular_com_ddd", "inscricao_estadual", "validate a NIS, CNS, CNH, RENAVAM or titulo de eleitor", "br.Rules", "factory.Use", "celular e telefone fixo no mesmo campo", "dynamic phone mask", "telefone_ou_celular", "br.Install", or when the application has its own NormalizeCPF, ValidCPF, FormatCNPJ, maskCPF, MaskedCPF, maskCNPJ, ParseBRL or BRL formatter, or when a project's go.mod already requires github.com/hyz-is/arandu-br. Also use for "the list of municipalities", "IBGE code", "código IBGE", "seed the cities table", "city slug", "sorocaba-sp", "city autocomplete" or a project that keeps or fetches its own list of cities: the ibge package. Covers the validation rules of the PHP packages, `factory.Use(br.Rules())`, why they are named by constant and how a package-level rule set names them, the Parse functions and what they accept, ParseBRL, storing the bare spelling, the formatters, BRL, FormatBRL and Date, RedactCPF and RedactCNPJ, the UF enum, and the symptoms that mean something is wired wrong.
+description: Validate and format Brazilian values in an Arandu application with the Arandu BR package (Go, github.com/hyz-is/arandu-br). Use when the request is to "validate a CPF", "validate a CNPJ", "accept CPF or CNPJ", "the alphanumeric CNPJ", "validate a CEP", "format a CPF", "mask the CNPJ", "format money in reais", "R$ 1.234,56", "R$ 1234,56 without the dot", "R$ 47 without the centavos", "parse an amount in reais", "read the budget the user typed", "mask the CPF", "hide the CPF", "***.456.789-**", "format the date as dd/mm/yyyy", "list the states", "a select of UFs", "go get github.com/hyz-is/arandu-br", "unknown rule cpf", "rule cpf is already in the catalogue", "the CPF with spaces is refused", "validate a placa", "validate a telefone", "formato_cep", "celular_com_ddd", "inscricao_estadual", "validate a NIS, CNS, CNH, RENAVAM or titulo de eleitor", "br.Rules", "factory.Use", "celular e telefone fixo no mesmo campo", "dynamic phone mask", "telefone_ou_celular", "br.Install", or when the application has its own NormalizeCPF, ValidCPF, FormatCNPJ, maskCPF, MaskedCPF, maskCNPJ, ParseBRL or BRL formatter, or when a project's go.mod already requires github.com/hyz-is/arandu-br. Also use for "the list of municipalities", "IBGE code", "código IBGE", "seed the cities table", "city slug", "sorocaba-sp", "city autocomplete", "latitude and longitude of a city", "nearest city to the visitor", "cidades vizinhas", "nearby cities", "distance between cities", "haversine" or a project that keeps or fetches its own list of cities or their coordinates: the ibge package. Covers the validation rules of the PHP packages, `factory.Use(br.Rules())`, why they are named by constant and how a package-level rule set names them, the Parse functions and what they accept, ParseBRL, storing the bare spelling, the formatters, BRL, FormatBRL and Date, RedactCPF and RedactCNPJ, the UF enum, and the symptoms that mean something is wired wrong.
 license: MIT
 metadata:
   audience: app
@@ -282,6 +282,22 @@ slug came from.
 **Symptom to recognise:** a city page answers `Sorocaba-SP` or `sorocaba-SP`
 with 200. `BySlug` reads only the stored spelling; the page redirects the other
 spellings itself.
+
+Each `Municipality` also has `Latitude` and `Longitude`, the seat in decimal
+degrees from IBGE. The city of a visitor's location, the nearby cities of a
+city page and a distance come from the package, never from a geocoding
+service, a table of coordinates kept by the application or a hand-written
+haversine:
+
+```go
+m, ok := ibge.Nearest(lat, lon)          // the city to suggest; check m.DistanceKm(lat, lon) for a point outside Brazil
+list := ibge.Neighbors(city.Code, 8)     // "cidades vizinhas", nearest first, across state borders
+list := ibge.Near(lat, lon, 5)           // the five cities nearest to a point
+km := ibge.DistanceKm(lat1, lon1, lat2, lon2)
+```
+
+`Nearest` measures to the seats, not to the borders: near the edge of a large
+municipality it may name the neighbour. Suggest the city; never redirect on it.
 
 ## Reporting a problem
 

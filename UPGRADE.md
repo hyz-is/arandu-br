@@ -1,5 +1,28 @@
 # Upgrade Guide
 
+## v0.9.0
+
+A minor release that gives every municipality of `ibge` the latitude and
+longitude of its seat, and the functions that measure with them: `Nearest`,
+`Near`, `Neighbors`, `DistanceKm` and `Municipality.DistanceKm`. `apidiff`
+against `v0.8.0` reports additions only.
+
+Two things a caller may notice without a signature changing:
+
+- `Municipality` has two more fields. A composite literal written by position,
+  `ibge.Municipality{"3552205", "Sorocaba", ...}`, no longer compiles; one
+  written with field names does. A comparison with `==` against a value built
+  by hand now compares the coordinates as well: build the expected value from
+  `ibge.ByCode`, or compare `Code`.
+- An application that seeded a `cities` table from `ibge.Municipalities()` can
+  store `Latitude` and `Longitude` beside the code, or keep reading them from
+  the package by code, which is the one place they are kept.
+
+`Nearest` measures to the seats, not to the borders: a point near the edge of
+a large municipality may resolve to a neighbour. It answers for any point on
+the Earth, so a page that suggests a city from the visitor's location checks
+`m.DistanceKm(lat, lon)` before it trusts the answer.
+
 ## v0.8.0
 
 A minor release that adds a package, `github.com/hyz-is/arandu-br/ibge`, with

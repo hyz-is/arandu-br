@@ -10,7 +10,9 @@ numbers, the documents with check digits (NIS, CNS, CNH, RENAVAM, título de
 eleitor, certidão, the state registration), the vehicle plate, an amount in
 reais, a date, and the federative unit — and a CPF or a CNPJ with part of it
 hidden. Its `ibge` package is the list of the 5,571 municipalities and the 27
-units as IBGE publishes it, with the code, the name and the name as an address.
+units as IBGE publishes it, with the code, the name, the name as an address and
+the latitude and longitude of the seat, and finds the municipality nearest to a
+point and the neighbours of a municipality.
 
 It is a library. It registers no route, owns no table and decides no
 authorization, so there is nothing to construct and no `aru migrate` to run. An
@@ -362,6 +364,8 @@ s, ok := ibge.StateOf(br.UFSP)            // code 35, region Sudeste
 | `Slug` | `sorocaba` | `santa-barbara-doeste` |
 | `SlugUF` | `sorocaba-sp` | `santa-barbara-doeste-sp` |
 | `Label()` | `Sorocaba, SP` | `Santa Bárbara d'Oeste, SP` |
+| `Latitude` | `-23.4784` | `-22.7546` |
+| `Longitude` | `-47.4239` | `-47.4274` |
 
 `ibge.Slug` wrote every stored slug, and every lookup by name goes through it:
 the accents come off the letter, an apostrophe is dropped with nothing in its
@@ -376,11 +380,49 @@ redirect or a 404 of its own.
 name, then the names that start with the query, then those with a word that
 starts with it, alphabetically inside each group.
 
-`ibge.Source()` and `ibge.Retrieved()` say where and on which day the list was
-read. `ibge/generate.go` rewrites `ibge/localities.json` from the API and
-refuses to write a list it cannot vouch for: a unit whose name differs from
-`br.UF.Label`, a code that does not start with the code of its unit, or two
-municipalities with one address.
+### Where the municipalities are
+
+`Latitude` and `Longitude` are the seat of the municipality, the city that
+carries its name, in decimal degrees (SIRGAS 2000, the datum of IBGE, which
+agrees with the GPS of a phone to within a metre), with the four decimal
+places IBGE publishes: about eleven metres. They come from the shapefile of
+IBGE's Localidades do Brasil 2022, the rows of category Cidade and the state
+district of Fernando de Noronha.
+
+```go
+m, ok := ibge.Nearest(-23.4780, -47.4900) // Sorocaba: the seat nearest to the point
+list := ibge.Near(lat, lon, 5)            // the five seats nearest to the point
+list := ibge.Neighbors("3550308", 8)      // the eight seats nearest to São Paulo's: São Caetano do Sul, Guarulhos, ...
+km := ibge.DistanceKm(-23.5548, -46.5790, -22.9111, -43.2057) // São Paulo to Rio de Janeiro: about 352
+km := m.DistanceKm(lat, lon)              // from the seat of m to a point
+```
+
+The distance is the straight line on a sphere of the Earth's mean radius
+(6,371.0088 km), by the haversine formula: within half a percent of the
+ellipsoid, and not the distance by road. The lists come nearest first, the
+lower code first between two at the same distance.
+
+- `Nearest` measures to the seats, not to the borders. A point near the edge of
+  a large municipality may be closer to a neighbour's seat, and that is the
+  answer it gives. It answers for any point on the Earth, Buenos Aires
+  included, and is false only for one that is not (a NaN, a latitude beyond
+  ±90, a longitude beyond ±180): a page that suggests a city from the
+  visitor's location checks `m.DistanceKm(lat, lon)` before it trusts it.
+- `Neighbors` leaves the municipality itself out and crosses the borders of
+  the units: Brasília's nearest seats are in Goiás. It takes no distance, so an
+  island gets its neighbours too: those of Fernando de Noronha are 366 km away.
+- Each call scans the 5,571 seats, about fifty microseconds, with nothing to
+  build or keep in memory beyond the list.
+
+### Where the list comes from
+
+`ibge.Source()` and `ibge.SeatSource()` say where the list and the seats were
+read, and `ibge.Retrieved()` on which day. `ibge/generate.go` rewrites
+`ibge/localities.json` from the API and the shapefile and refuses to write a
+list it cannot vouch for: a unit whose name differs from `br.UF.Label`, a code
+that does not start with the code of its unit, two municipalities with one
+address, a municipality without a seat, a seat outside Brazil, or two seats of
+one municipality that disagree.
 
 ```bash
 GOWORK=off go generate ./ibge
@@ -418,6 +460,7 @@ money.go, date.go         BRL, FormatBRL, BRLDecimal, ParseBRL, Date, DateTime, 
 uf.go                     the UF enum
 ibge/                     the municipalities and units IBGE lists
   ibge.go, slug.go        the lookups and Slug
+  geo.go                  Nearest, Near, Neighbors and DistanceKm
   localities.json         the list, compiled in
   generate.go             what writes the list, not compiled into the package
 ```
