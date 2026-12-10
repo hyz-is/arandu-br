@@ -138,16 +138,20 @@ func TestTheLookupsFindTheKnownPlaces(t *testing.T) {
 	for _, tc := range []struct {
 		code, name, slug, slugUF string
 		uf                       br.UF
+		lat, lon                 float64
 	}{
-		{"3552205", "Sorocaba", "sorocaba", "sorocaba-sp", br.UFSP},
-		{"3549904", "São José dos Campos", "sao-jose-dos-campos", "sao-jose-dos-campos-sp", br.UFSP},
-		{"3545803", "Santa Bárbara d'Oeste", "santa-barbara-doeste", "santa-barbara-doeste-sp", br.UFSP},
-		{"3515103", "Embu-Guaçu", "embu-guacu", "embu-guacu-sp", br.UFSP},
-		{"3550308", "São Paulo", "sao-paulo", "sao-paulo-sp", br.UFSP},
-		{"5300108", "Brasília", "brasilia", "brasilia-df", br.UFDF},
+		{"3552205", "Sorocaba", "sorocaba", "sorocaba-sp", br.UFSP, -23.4784, -47.4239},
+		{"3549904", "São José dos Campos", "sao-jose-dos-campos", "sao-jose-dos-campos-sp", br.UFSP, -23.1849, -45.8786},
+		{"3545803", "Santa Bárbara d'Oeste", "santa-barbara-doeste", "santa-barbara-doeste-sp", br.UFSP, -22.7546, -47.4274},
+		{"3515103", "Embu-Guaçu", "embu-guacu", "embu-guacu-sp", br.UFSP, -23.8274, -46.8145},
+		{"3550308", "São Paulo", "sao-paulo", "sao-paulo-sp", br.UFSP, -23.5548, -46.579},
+		{"5300108", "Brasília", "brasilia", "brasilia-df", br.UFDF, -15.7843, -47.9081},
 	} {
 		m, ok := ibge.ByCode(tc.code)
-		want := ibge.Municipality{Code: tc.code, Name: tc.name, UF: tc.uf, Slug: tc.slug, SlugUF: tc.slugUF}
+		want := ibge.Municipality{
+			Code: tc.code, Name: tc.name, UF: tc.uf, Slug: tc.slug, SlugUF: tc.slugUF,
+			Latitude: tc.lat, Longitude: tc.lon,
+		}
 		if !ok || m != want {
 			t.Errorf("ByCode(%s) = %+v, %v; want %+v", tc.code, m, ok, want)
 		}

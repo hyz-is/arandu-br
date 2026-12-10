@@ -35,6 +35,14 @@ type Municipality struct {
 	// SlugUF is the slug followed by the unit, santa-barbara-doeste-sp, which
 	// is unique across the country.
 	SlugUF string `json:"slug_uf"`
+	// Latitude is the latitude of the seat of the municipality, the city
+	// that carries its name, in decimal degrees (SIRGAS 2000, four decimal
+	// places, about eleven metres): -23.4784 for Sorocaba. It is negative
+	// south of the Equator.
+	Latitude float64 `json:"latitude"`
+	// Longitude is the longitude of the seat in decimal degrees, negative
+	// west of Greenwich: -47.4239 for Sorocaba.
+	Longitude float64 `json:"longitude"`
 }
 
 // Label is the name followed by the unit, Sorocaba, SP: how a page names a
@@ -87,6 +95,7 @@ type State struct {
 // localities is the embedded file, read once and indexed.
 type localities struct {
 	Source         string         `json:"source"`
+	SeatSource     string         `json:"seat_source"`
 	Retrieved      string         `json:"retrieved"`
 	States         []State        `json:"states"`
 	Municipalities []Municipality `json:"municipalities"`
@@ -96,6 +105,7 @@ type localities struct {
 	byName   map[string][]int
 	byUF     map[br.UF][]int
 	states   map[br.UF]int
+	seats    []radians
 }
 
 // load reads the embedded list the first time it is asked for. A list that
@@ -121,6 +131,10 @@ var load = sync.OnceValue(func() *localities {
 		l.byName[m.Slug] = append(l.byName[m.Slug], i)
 		l.byUF[m.UF] = append(l.byUF[m.UF], i)
 	}
+	l.seats = make([]radians, len(l.Municipalities))
+	for i, m := range l.Municipalities {
+		l.seats[i] = toRadians(m.Latitude, m.Longitude)
+	}
 	for _, list := range l.byUF {
 		slices.SortFunc(list, func(a, b int) int {
 			return strings.Compare(l.Municipalities[a].Slug, l.Municipalities[b].Slug)
@@ -132,7 +146,12 @@ var load = sync.OnceValue(func() *localities {
 // Source is the address the list was read from.
 func Source() string { return load().Source }
 
-// Retrieved is the day the list was read from Source, as 2006-01-02.
+// SeatSource is the address the latitude and longitude of the seats were read
+// from: the shapefile of IBGE's Localidades do Brasil 2022.
+func SeatSource() string { return load().SeatSource }
+
+// Retrieved is the day the list was read from Source and SeatSource, as
+// 2006-01-02.
 func Retrieved() string { return load().Retrieved }
 
 // Municipalities lists every municipality, in the order of their codes. It
