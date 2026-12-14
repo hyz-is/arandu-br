@@ -10,6 +10,13 @@ a release is corrected by another release and never by moving a tag.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-14
+
+### Added
+
+- `UF.Of`, the unit's name after its preposition: `br.UFAM.Of()` is
+  "do Amazonas", `br.UFBA.Of()` "da Bahia", `br.UFSP.Of()` "de São Paulo".
+
 ## [0.9.0] - 2026-12-09
 
 ### Added

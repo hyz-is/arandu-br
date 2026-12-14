@@ -320,6 +320,7 @@ make:enum` writes:
 ```go
 br.UFSP.String()  // "SP"
 br.UFSP.Label()   // "São Paulo"
+br.UFAM.Of()      // "do Amazonas": the name with its preposition
 uf, err := br.ParseUF(in.String("uf")) // exact code, in capitals, or ErrInvalidUF
 ```
 

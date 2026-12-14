@@ -140,6 +140,29 @@ func (v UF) Label() string {
 	return ""
 }
 
+// Of is the unit's name after the preposition Portuguese gives it, the way a
+// sentence says it: "do Amazonas", "da Bahia", "de São Paulo". It is empty
+// for a code outside the set.
+//
+// The article belongs to the name and no rule derives it, so the set spells
+// it once here: Alagoas, Goiás, Minas Gerais, Pernambuco, Rondônia, Roraima,
+// Santa Catarina, São Paulo and Sergipe take none.
+func (v UF) Of() string {
+	label := v.Label()
+	switch v {
+	case "":
+		return ""
+	case UFBA, UFPB:
+		return "da " + label
+	case UFAL, UFGO, UFMG, UFPE, UFRO, UFRR, UFSC, UFSP, UFSE:
+		return "de " + label
+	}
+	if label == "" {
+		return ""
+	}
+	return "do " + label
+}
+
 // ParseUF turns request input into a UF, or wraps ErrInvalidUF.
 //
 // It reads the code exactly as the set spells it, in capitals: the value a

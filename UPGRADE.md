@@ -1,5 +1,11 @@
 # Upgrade Guide
 
+## v0.10.0
+
+A minor release that adds `UF.Of`, the name of a unit with the preposition a
+sentence gives it ("Cidades do Amazonas", "da Bahia", "de São Paulo"). It
+adds a method only; nothing changes for a caller.
+
 ## v0.9.0
 
 A minor release that gives every municipality of `ibge` the latitude and
